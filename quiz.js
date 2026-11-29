@@ -2,11 +2,31 @@
 (() => {
   const get = id => document.getElementById(id);
   const QUESTION_COUNT = 10;
+  const mascot = get('quizMascot');
+  const mascotImages = Object.fromEntries(Object.entries({
+    idle: 'assets/chappie/idle.webp',
+    correct: 'assets/chappie/correct.webp',
+    incorrect: 'assets/chappie/incorrect.webp'
+  }).map(([state, path]) => {
+    const image = new Image();
+    image.alt = '';
+    image.addEventListener('error', () => image.remove());
+    image.src = path;
+    return [state, image];
+  }));
   let questions = [];
   let current = 0;
   let score = 0;
   let answered = false;
   let playing = false;
+
+  function showMascot(state) {
+    const image = mascotImages[state];
+    const failed = image.complete && !image.naturalWidth;
+    // Only collapse the slot at a question boundary. A late error removes just the image.
+    if (state === 'idle') mascot.hidden = failed;
+    mascot.replaceChildren(...(failed ? [] : [image]));
+  }
 
   // Fisher–Yates法で、元の配列を変更せずにシャッフルします。
   function shuffle(items) {
@@ -55,6 +75,7 @@
 
   function showQuestion() {
     answered = false;
+    showMascot('idle');
     const question = questions[current];
     get('quizCounter').textContent = '第 ' + (current + 1) + ' 問 / ' + questions.length + ' 問';
     get('quizProgress').style.width = current / questions.length * 100 + '%';
@@ -84,6 +105,7 @@
     const question = questions[current];
     const correct = selectedId === question.term.id;
     if (correct) score++;
+    showMascot(correct ? 'correct' : 'incorrect');
     [...get('quizOptions').children].forEach((option, index) => {
       option.disabled = true;
       const term = question.options[index];

@@ -16,7 +16,10 @@
 <body>
   <header class="topbar"><a class="brand" href="index.html" data-material-page="index.html"><span class="logo">AI<span>✦</span></span><span data-material-title>AI技術辞典</span></a><span class="offline"><i></i> オフラインで学べる</span></header>
   <main>
-    <section class="learning-home"><h1>学習ホーム</h1><label class="sr-only" for="materialSelect">教材</label><select id="materialSelect"></select></section>
+    <section class="learning-home">
+      <h1><span class="learning-home-title">学習ホーム<img class="learning-home-mascot" src="assets/chappie/idle.webp" alt="" aria-hidden="true" width="307" height="384" onerror="this.hidden = true"></span></h1>
+      <label class="sr-only" for="materialSelect">教材</label><select id="materialSelect"></select>
+    </section>
     <a class="map-entry commute-entry" href="commute.html" data-material-page="commute.html"><span><strong>通勤モード</strong><small><span id="commuteSummary"></span></small></span><span aria-hidden="true">▶</span></a>
     <nav class="home-links" aria-label="学習機能"><a href="#dictionary">辞典</a><a href="#quiz">4択クイズ</a><a href="map.html" data-material-page="map.html">関連マップ</a></nav>
     <a class="map-entry" href="audio.html" data-material-page="audio.html"><span><strong>音声で学ぶ</strong><small>聞き流し・音声クイズで、耳から学習しよう</small></span><span aria-hidden="true">♫</span></a>
@@ -26,8 +29,11 @@
       <div id="quizPlay" hidden>
         <div class="quiz-toolbar"><span id="quizCounter"></span><button id="quizExit" class="quiz-secondary" type="button">辞典に戻る</button></div>
         <div class="track" aria-hidden="true"><div id="quizProgress"></div></div>
-        <h2 id="quizQuestion" tabindex="-1">この説明に合う用語はどれ？</h2>
-        <p id="quizDescription" class="quiz-description"></p>
+        <div class="quiz-prompt">
+          <h2 id="quizQuestion" tabindex="-1">この説明に合う用語はどれ？</h2>
+          <p id="quizDescription" class="quiz-description"></p>
+          <div id="quizMascot" class="quiz-mascot" aria-hidden="true" hidden></div>
+        </div>
         <div id="quizFeedback" class="quiz-feedback" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden><strong id="quizVerdict"></strong></div>
         <div id="quizOptions" class="quiz-options" role="group" aria-labelledby="quizQuestion quizDescription"></div>
         <button id="quizNext" class="quiz-primary quiz-next" type="button" hidden>次の問題へ →</button>

@@ -27,8 +27,24 @@
   outline-offset: 4px;
 }
 
-.learning-home { margin: 24px 0 14px; }
+.learning-home { margin: 24px 0 14px; container-type: inline-size; }
 .learning-home h1 { margin: 0 0 10px; font-size: clamp(1.4rem, 4vw, 2rem); }
+.learning-home-title { position: relative; }
+.learning-home-mascot {
+  position: absolute;
+  inset-inline-start: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  height: 44px;
+  width: auto;
+  pointer-events: none;
+}
+@media (max-width: 620px) {
+  .learning-home-mascot { height: 36px; }
+}
+@container (max-width: 14rem) {
+  .learning-home-mascot { display: none; }
+}
 .learning-home select { width: 100%; min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: #101927; color: var(--text); font: inherit; }
 .home-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
 .home-links a { display: grid; place-items: center; padding: 8px 4px; min-height: 48px; border: 1px solid var(--line); border-radius: 10px; text-align: center; color: var(--text); }
@@ -45,3 +61,25 @@
 .word-parts dt { color: var(--mint); }
 .word-parts dd { margin: 0; }
 #detailChapter:empty { display: none; }
+
+/* The mascot slot has a fixed size throughout each question, including image errors. */
+.quiz-prompt:has(.quiz-mascot:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  grid-template-areas: "heading mascot" "description mascot";
+  grid-template-rows: auto 1fr;
+  column-gap: 16px;
+}
+.quiz-prompt > h2 { grid-area: heading; }
+.quiz-prompt > .quiz-description { grid-area: description; }
+.quiz-mascot { grid-area: mascot; width: 104px; height: 128px; pointer-events: none; }
+.quiz-mascot > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 620px) {
+  .quiz-prompt:has(.quiz-mascot:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-areas: "heading mascot" "description description";
+    align-items: center;
+    column-gap: 8px;
+  }
+  .quiz-mascot { width: 44px; height: 54px; }
+}
