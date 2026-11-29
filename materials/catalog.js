@@ -181,7 +181,7 @@ const IT_PASSPORT_MATERIAL = (() => {
       ['kpi', 'KPI', 'Key Performance Indicator', '重要業績評価指標', '目標達成に向けた進捗や成果を測定する指標。', '売上目標に向けて、月間商談件数や契約率を測定する。'],
       ['kgi', 'KGI', 'Key Goal Indicator', '重要目標達成指標', '最終目標を達成できたかを数値で判定する指標。', '年度末に年間売上が1億円に達したか確認する。'],
       ['csf', 'CSF', 'Critical Success Factors', '重要成功要因', '目標を達成するうえで特に重要な成功の条件。', '契約を伸ばすため、商談で顧客の課題を把握できることを重視する。'],
-      ['swot', 'SWOT分析', 'SWOT analysis', '', '内部の強み・弱みと、外部の機会・脅威を整理して戦略を考える手法。', '技術力の高さを強み、競合の参入を脅威として整理する。'],
+      ['swot', 'SWOT分析', 'Strength, Weakness, Opportunity, Threat', '', '内部の強み・弱みと、外部の機会・脅威を整理して戦略を考える手法。', '技術力の高さを強み、競合の参入を脅威として整理する。'],
       ['pdca', 'PDCA', 'Plan–Do–Check–Act', '', '計画、実行、評価、改善を繰り返して仕事の質を高める方法。', '対応時間の短縮策を試し、記録を確認して次の手順を見直す。']
     ],
     [
@@ -199,8 +199,11 @@ const IT_PASSPORT_MATERIAL = (() => {
       ['phishing', 'フィッシング', 'Phishing', '', '信頼できる組織などを装い、利用者をだまして認証情報や個人情報を取得しようとする手口。', '金融機関を装うメッセージで、偽サイトへ誘導してログイン情報の入力を求める。']
     ]
   ];
+  const englishExpansions = new Set(['kpi', 'kgi', 'csf', 'swot', 'pdca', 'wbs', 'qcd']);
   const terms = groups.flatMap((rows, index) => rows.map(([id, name, english, translation, definition, example]) => ({
-    id, name, english, translation, definition, example, category: categories[index], chapterId: chapters[index].id
+    id, name, english, translation, definition, example, category: categories[index], chapterId: chapters[index].id,
+    englishDisplay: englishExpansions.has(id) ? 'expansion' : 'hidden',
+    ...(id === 'swot' ? {searchAliases: ['SWOT analysis']} : {})
   })));
   const spokenNames = {
     kpi: 'ケーピーアイ', kgi: 'ケージーアイ', csf: 'シーエスエフ', swot: 'スウォット分析',
@@ -213,7 +216,6 @@ const IT_PASSPORT_MATERIAL = (() => {
   }
   Object.assign(terms[0], {
     abbreviation: 'KPI', reading: 'ケーピーアイ',
-    showEnglishInQuick: true,
     pronunciationPreview: 'commute-media/kpi-pronunciation.mp3',
     wordParts: [['Key', '重要な'], ['Performance', '業績・成果'], ['Indicator', '指標']],
     purpose: '最終結果が出る前に、目標に向けて計画どおり進んでいるかを確かめ、次に何を改善するか判断するために使う。',

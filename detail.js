@@ -44,9 +44,7 @@
     return link;
   }
   const english = get('detailEnglish');
-  english.textContent = term.english ?? '';
-  english.hidden = !term.english;
-  if (term.showEnglishInQuick) english.lang = 'en';
+  if (term.englishDisplay === 'expansion') english.lang = 'en';
   if (term.pronunciationPreview) {
     const preview = document.createElement('section');
     preview.className = 'audio-notes';
@@ -134,7 +132,8 @@
   const buttons = [...get('detailModes').querySelectorAll('button')];
   function showMode(mode) {
     rich.hidden = mode === 'quick';
-    english.hidden = !term.english || (mode === 'quick' && !term.showEnglishInQuick);
+    english.textContent = termEnglishForDisplay(term, mode);
+    english.hidden = !english.textContent;
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
   }
   let saved = null;

@@ -20,6 +20,12 @@ function termDefinition(term) {
   return term.definition ?? term.description;
 }
 
+function termEnglishForDisplay(term, mode = 'full') {
+  if (term.englishDisplay === 'hidden') return '';
+  if (mode === 'quick' && term.englishDisplay !== 'expansion') return '';
+  return term.english ?? '';
+}
+
 for (const link of document.querySelectorAll('a[data-material-page]')) {
   link.href = materialHref(link.dataset.materialPage);
 }

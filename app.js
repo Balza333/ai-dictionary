@@ -25,7 +25,7 @@ function render() {
   const words = query.split(/\s+/).filter(Boolean);
   const results = TERMS.filter(term => (category === 'すべて' || term.category === category)
     && (view === 'all' || state[view].includes(term.id))
-    && words.every(word => normalize([term.name, term.abbreviation, term.reading, term.english, term.translation, termDefinition(term), term.example, term.category].join(' ')).includes(word)));
+    && words.every(word => normalize([term.name, term.abbreviation, term.reading, term.english, term.translation, termDefinition(term), term.example, term.category, ...(term.searchAliases ?? [])].join(' ')).includes(word)));
   $('cards').replaceChildren();
   results.forEach(term => {
     const learned = state.learned.includes(term.id);
@@ -37,7 +37,10 @@ function render() {
     const star = button(favorite ? '★' : '☆', 'star'); star.setAttribute('aria-label', term.name + 'をお気に入り' + (favorite ? 'から解除' : 'に登録')); star.setAttribute('aria-pressed', favorite); star.dataset.action = 'favorites'; star.dataset.id = term.id;
     top.append(badge, star);
     const title = document.createElement('h3'); title.textContent = term.name;
-    const english = document.createElement('div'); english.className = 'english'; english.textContent = term.english ?? term.translation ?? '';
+    const english = document.createElement('div'); english.className = 'english';
+    english.textContent = termEnglishForDisplay(term) || (term.english == null ? term.translation ?? '' : '');
+    english.hidden = !english.textContent;
+    if (term.englishDisplay === 'expansion') english.lang = 'en';
     const description = document.createElement('p'); description.className = 'description'; description.textContent = termDefinition(term);
     const example = document.createElement('div'); example.className = 'example';
     const label = document.createElement('span'); label.textContent = '↳  たとえば、こんな使い方';
