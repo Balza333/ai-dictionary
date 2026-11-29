@@ -13,6 +13,7 @@
   <script src="terms.js" defer></script>
   <script src="commute-media/chapters.js" defer></script>
   <script src="commute-media/it-passport.js" defer></script>
+  <script src="commute-media/it-passport-strategy-expansions.js" defer></script>
   <script src="commute-plan.js" defer></script>
   <script src="commute.js" defer></script>
 </head>
@@ -22,6 +23,10 @@
     <h1>通勤モード</h1>
     <p id="commuteIntro" class="audio-lead"></p>
     <div id="commuteContent" hidden>
+    <nav id="commuteFormats" class="audio-transport commute-formats" aria-label="音声版" hidden>
+      <a id="commuteQuick" class="back-link" href="commute.html?material=it-passport">速習版</a>
+      <a id="commuteExpansions" class="back-link" href="commute.html?material=it-passport&amp;format=expansions">略語も聞く（試作）</a>
+    </nav>
     <section class="audio-player" aria-labelledby="commuteTerm">
       <p id="commuteChapter" class="audio-help"></p>
       <p id="commuteActive" class="audio-help"></p>
@@ -58,7 +63,7 @@
         <button id="commuteContinue" type="button" class="quiz-primary">続きから再開</button>
         <button id="commuteStart" type="button">選択範囲を最初から再生</button>
       </div>
-      <p class="audio-help">章・順序・リピートの変更は「選択範囲を最初から再生」で適用します。速度はすぐ反映されます。</p>
+      <p id="commuteApplyHelp" class="audio-help">章・順序・リピートの変更は「選択範囲を最初から再生」で適用します。速度はすぐ反映されます。</p>
       <p id="commuteSwitchNote" class="audio-help" hidden>単一MP3で再生できない範囲やランダム順では、画面ロック中にファイル切り替えで止まる場合があります。</p>
     </section>
     <p class="audio-help">AivisSpeech: コハク（ノーマル・非公式の合成音声） ／ <a href="https://hub.aivis-project.com/aivm-models/22e8ed77-94fe-4ef2-871f-a86f94e9a579">モデル v1.1.0</a> ／ <a href="https://github.com/Aivis-Project/ACML/blob/master/ACML-1.0.md">ACML 1.0</a></p>

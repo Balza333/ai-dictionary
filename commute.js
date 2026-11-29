@@ -1,13 +1,22 @@
 (() => {
   const get = id => document.getElementById(id);
   document.title = '通勤モード | ' + MATERIAL.title;
-  const registered = MATERIAL.commute?.manifest();
+  const offersExpansions = MATERIAL.id === IT_PASSPORT_STRATEGY_EXPANSIONS.materialId;
+  const expansions = offersExpansions && MATERIAL_PARAMS.get('format') === 'expansions';
+  const registered = expansions ? IT_PASSPORT_STRATEGY_EXPANSIONS : MATERIAL.commute?.manifest();
   if (!registered || registered.materialId !== MATERIAL.id || !registered.sources.length) {
     get('commuteIntro').textContent = MATERIAL.title + 'の通勤用音声は準備中です。通常の音声学習を利用できます。';
     return;
   }
   get('commuteContent').hidden = false;
+  get('commuteFormats').hidden = !offersExpansions;
+  if (offersExpansions) get(expansions ? 'commuteExpansions' : 'commuteQuick').setAttribute('aria-current', 'page');
   get('commuteIntro').textContent = 'コハクの音声で、用語名と解説を聞けます。画面をロックする前に再生を始めてください。';
+  if (expansions) {
+    get('commuteIntro').textContent = '試作版です。経営戦略の5語を章順で再生します。全章・他の章・ランダム再生は速習版で使えます。画面をロックする前に再生してください。';
+    get('commuteStart').textContent = '経営戦略を最初から再生';
+    get('commuteApplyHelp').textContent = 'リピートの変更は「経営戦略を最初から再生」で適用します。速度はすぐ反映されます。';
+  }
   const manifest = {...registered, chapterIds: MATERIAL.chapters.map(chapter => chapter.id)};
   const audio = get('commuteAudio');
   const rate = get('commuteRate');
@@ -22,13 +31,15 @@
   const chapterSources = manifest.chapterIds.map(id => manifest.sources.find(source =>
     source.chapterIds.length === 1 && source.chapterIds[0] === id)).filter(Boolean);
   const chapterIds = chapterSources.map(source => source.chapterIds[0]);
+  const sessionKey = expansions ? 'commute-expansions-session' : 'commute-session';
+  const settingsKey = expansions ? 'commute-expansions-settings' : 'commute-settings';
   const storage = kind => {
     try {return LEARNING_STORAGE.read(MATERIAL.id, kind);} catch {return null;}
   };
   // Do not overwrite v2 or its legacy origin. A newer session wins, even if its position is zero.
-  const saved = storage('commute-session') ?? storage('commute');
-  const preferences = storage('commute-settings') ?? saved ?? {};
-  const normalizedOrder = value => value === 'random' ? 'random' : 'ordered';
+  const saved = storage(sessionKey) ?? (expansions ? null : storage('commute'));
+  const preferences = storage(settingsKey) ?? saved ?? {};
+  const normalizedOrder = value => !expansions && value === 'random' ? 'random' : 'ordered';
   const normalizedRepeat = value => value === 'repeat' ? 'repeat' : 'once';
   const validRate = value => [...rate.options].some(option => option.value === value);
   const formatTime = seconds => {
@@ -59,17 +70,18 @@
     get('commuteChapters').append(label);
     checks.push(input);
   }
-  get('commuteScope').hidden = !checks.length;
-  get('commuteOrderField').hidden = !checks.length;
-  const selection = () => checks.filter(input => input.checked).map(input => input.value);
+  get('commuteScope').hidden = expansions || !checks.length;
+  get('commuteOrderField').hidden = expansions || !checks.length;
+  const selection = () => expansions ? chapterIds : checks.filter(input => input.checked).map(input => input.value);
   const makePlan = (ids, mode, sequence) => COMMUTE_PLAN.build(manifest, ids, mode, sequence);
   let activeOrder = normalizedOrder(saved?.order);
   let activeRepeat = normalizedRepeat(saved?.repeat);
-  let plan = makePlan(Array.isArray(saved?.selected) ? saved.selected : chapterIds, activeOrder, saved?.sequence);
+  let plan = makePlan(!expansions && Array.isArray(saved?.selected) ? saved.selected : chapterIds, activeOrder, saved?.sequence);
   const scopeRemoved = Boolean(saved && !plan.sources.length);
   if (scopeRemoved) plan = makePlan(chapterIds, activeOrder);
   const restored = COMMUTE_PLAN.restore(manifest, plan, scopeRemoved ? null : saved);
   let hasSession = Boolean(saved && plan.sources.length && (saved.sourceId || Number.isFinite(saved.position)));
+  let restoredCheckpoint = hasSession && !scopeRemoved && !restored.note;
   let sourceIndex = restored.index;
   let pendingSeek = restored.position;
   let lastSave = 0;
@@ -86,7 +98,11 @@
     if (!hasSession || !asset) return;
     lastSave = Date.now();
     const position = time();
-    write('commute-session', {
+    // Initial loading and navigation may notify seeked/pagehide without user movement.
+    if (restoredCheckpoint && asset.id === saved.sourceId && asset.version === saved.version &&
+        Math.abs(position - saved.position) < 0.001 && rate.value === saved.rate) return;
+    restoredCheckpoint = false;
+    write(sessionKey, {
       materialId: MATERIAL.id, selected: plan.selected, sequence: plan.sequence,
       sourceId: asset.id, version: asset.version, termId: asset.cues[COMMUTE_PLAN.cueIndex(asset, position)].termId,
       position, rate: rate.value, order: activeOrder, repeat: activeRepeat
@@ -107,7 +123,7 @@
     get('commuteSwitchNote').hidden = sources.length < 2 && plan.sources.length < 2;
   }
   function preferencesChanged() {
-    write('commute-settings', {selected: selection(), order: order.value, repeat: repeat.value, rate: rate.value});
+    write(settingsKey, {selected: selection(), order: order.value, repeat: repeat.value, rate: rate.value});
     estimate();
   }
   function render() {
@@ -208,10 +224,12 @@
     }
   }
   get('commuteStart').addEventListener('click', () => {
-    const nextPlan = makePlan(selection(), order.value);
+    const nextOrder = normalizedOrder(order.value);
+    const nextPlan = makePlan(selection(), nextOrder);
     if (!nextPlan.sources.length) return;
     plan = nextPlan;
-    activeOrder = order.value;
+    restoredCheckpoint = false;
+    activeOrder = nextOrder;
     activeRepeat = repeat.value;
     hasSession = true;
     status.textContent = '';
