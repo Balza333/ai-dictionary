@@ -3,7 +3,10 @@
   document.title = '通勤モード | ' + MATERIAL.title;
   const offersExpansions = MATERIAL.id === IT_PASSPORT_STRATEGY_EXPANSIONS.materialId;
   const expansions = offersExpansions && MATERIAL_PARAMS.get('format') === 'expansions';
-  const registered = expansions ? IT_PASSPORT_STRATEGY_EXPANSIONS : MATERIAL.commute?.manifest();
+  const registered = expansions ? {
+    ...IT_PASSPORT_STRATEGY_EXPANSIONS,
+    sources: [...IT_PASSPORT_STRATEGY_EXPANSIONS.sources, IT_PASSPORT_PROJECT_EXPANSIONS]
+  } : MATERIAL.commute?.manifest();
   if (!registered || registered.materialId !== MATERIAL.id || !registered.sources.length) {
     get('commuteIntro').textContent = MATERIAL.title + 'の通勤用音声は準備中です。通常の音声学習を利用できます。';
     return;
@@ -13,9 +16,9 @@
   if (offersExpansions) get(expansions ? 'commuteExpansions' : 'commuteQuick').setAttribute('aria-current', 'page');
   get('commuteIntro').textContent = 'コハクの音声で、用語名と解説を聞けます。画面をロックする前に再生を始めてください。';
   if (expansions) {
-    get('commuteIntro').textContent = '試作版です。経営戦略の5語を章順で再生します。全章・他の章・ランダム再生は速習版で使えます。画面をロックする前に再生してください。';
-    get('commuteStart').textContent = '経営戦略を最初から再生';
-    get('commuteApplyHelp').textContent = 'リピートの変更は「経営戦略を最初から再生」で適用します。速度はすぐ反映されます。';
+    get('commuteIntro').textContent = '試作版では経営戦略の5語、またはプロジェクトマネジメントの2語を1章ずつ再生できます。全章・他の章・ランダム再生は速習版で使えます。画面をロックする前に再生してください。';
+    get('commuteStart').textContent = 'この章を最初から再生';
+    get('commuteApplyHelp').textContent = 'リピートの変更は「この章を最初から再生」で適用します。速度はすぐ反映されます。';
   }
   const manifest = {...registered, chapterIds: MATERIAL.chapters.map(chapter => chapter.id)};
   const audio = get('commuteAudio');
@@ -31,11 +34,37 @@
   const chapterSources = manifest.chapterIds.map(id => manifest.sources.find(source =>
     source.chapterIds.length === 1 && source.chapterIds[0] === id)).filter(Boolean);
   const chapterIds = chapterSources.map(source => source.chapterIds[0]);
-  const sessionKey = expansions ? 'commute-expansions-session' : 'commute-session';
-  const settingsKey = expansions ? 'commute-expansions-settings' : 'commute-settings';
   const storage = kind => {
     try {return LEARNING_STORAGE.read(MATERIAL.id, kind);} catch {return null;}
   };
+  const chapterKey = 'commute-expansions-chapter';
+  const requestedChapter = expansions ? MATERIAL_PARAMS.get('chapter') ?? storage(chapterKey) : null;
+  const expansionChapter = chapterIds.includes(requestedChapter) ? requestedChapter : chapterIds[0];
+  // The original expansion keys remain the strategy chapter's keys.
+  const expansionSuffix = expansionChapter === 'strategy' ? '' : '-' + expansionChapter;
+  const sessionKey = expansions ? 'commute-expansions-session' + expansionSuffix : 'commute-session';
+  const settingsKey = expansions ? 'commute-expansions-settings' + expansionSuffix : 'commute-settings';
+  if (expansions) {
+    const chapterNav = get('commuteExpansionChapters');
+    chapterNav.hidden = false;
+    for (const source of chapterSources) {
+      const id = source.chapterIds[0];
+      const link = document.createElement('a');
+      link.className = 'back-link';
+      link.href = get('commuteExpansions').href + '&chapter=' + encodeURIComponent(id);
+      link.textContent = chapterTitles.get(id) + '（' + source.cues.length + '語）';
+      if (id === expansionChapter) link.setAttribute('aria-current', 'page');
+      chapterNav.append(link);
+    }
+    write(chapterKey, expansionChapter);
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) {
+        // Re-read checkpoints if the browser restores an older document from history.
+        hasSession = false;
+        location.reload();
+      }
+    });
+  }
   // Do not overwrite v2 or its legacy origin. A newer session wins, even if its position is zero.
   const saved = storage(sessionKey) ?? (expansions ? null : storage('commute'));
   const preferences = storage(settingsKey) ?? saved ?? {};
@@ -72,13 +101,14 @@
   }
   get('commuteScope').hidden = expansions || !checks.length;
   get('commuteOrderField').hidden = expansions || !checks.length;
-  const selection = () => expansions ? chapterIds : checks.filter(input => input.checked).map(input => input.value);
+  const selection = () => expansions ? [expansionChapter] : checks.filter(input => input.checked).map(input => input.value);
   const makePlan = (ids, mode, sequence) => COMMUTE_PLAN.build(manifest, ids, mode, sequence);
   let activeOrder = normalizedOrder(saved?.order);
   let activeRepeat = normalizedRepeat(saved?.repeat);
-  let plan = makePlan(!expansions && Array.isArray(saved?.selected) ? saved.selected : chapterIds, activeOrder, saved?.sequence);
+  const defaultSelection = expansions ? [expansionChapter] : chapterIds;
+  let plan = makePlan(!expansions && Array.isArray(saved?.selected) ? saved.selected : defaultSelection, activeOrder, saved?.sequence);
   const scopeRemoved = Boolean(saved && !plan.sources.length);
-  if (scopeRemoved) plan = makePlan(chapterIds, activeOrder);
+  if (scopeRemoved) plan = makePlan(defaultSelection, activeOrder);
   const restored = COMMUTE_PLAN.restore(manifest, plan, scopeRemoved ? null : saved);
   let hasSession = Boolean(saved && plan.sources.length && (saved.sourceId || Number.isFinite(saved.position)));
   let restoredCheckpoint = hasSession && !scopeRemoved && !restored.note;
@@ -287,7 +317,7 @@
   showSession();
   if (hasSession) load(sourceIndex, restored.position);
   else {
-    get('commuteTerm').textContent = '学習範囲を選んで再生';
+    get('commuteTerm').textContent = expansions ? chapterTitles.get(expansionChapter) : '学習範囲を選んで再生';
     get('commutePosition').textContent = '';
   }
   if (scopeRemoved) status.textContent = '前回の学習範囲が見つからないため、収録範囲の先頭から再開できます。';
