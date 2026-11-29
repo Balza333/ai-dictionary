@@ -200,9 +200,12 @@ const IT_PASSPORT_MATERIAL = (() => {
     ]
   ];
   const englishExpansions = new Set(['kpi', 'kgi', 'csf', 'swot', 'pdca', 'wbs', 'qcd']);
+  const separateEnglishWords = new Set(['swot', 'pdca', 'qcd']);
   const terms = groups.flatMap((rows, index) => rows.map(([id, name, english, translation, definition, example]) => ({
     id, name, english, translation, definition, example, category: categories[index], chapterId: chapters[index].id,
     englishDisplay: englishExpansions.has(id) ? 'expansion' : 'hidden',
+    ...(englishExpansions.has(id) ? {pronunciationPreview: 'commute-media/' + id + '-pronunciation.mp3'} : {}),
+    ...(separateEnglishWords.has(id) ? {previewWordPauses: true} : {}),
     ...(id === 'swot' ? {searchAliases: ['SWOT analysis']} : {})
   })));
   const spokenNames = {
@@ -216,7 +219,6 @@ const IT_PASSPORT_MATERIAL = (() => {
   }
   Object.assign(terms[0], {
     abbreviation: 'KPI', reading: 'ケーピーアイ',
-    pronunciationPreview: 'commute-media/kpi-pronunciation.mp3',
     wordParts: [['Key', '重要な'], ['Performance', '業績・成果'], ['Indicator', '指標']],
     purpose: '最終結果が出る前に、目標に向けて計画どおり進んでいるかを確かめ、次に何を改善するか判断するために使う。',
     mechanism: 'まず最終目標を決め、達成に影響する活動や途中成果を選ぶ。次に、計算方法・目標値・確認頻度を決める。目標との差が出たら理由を調べ、打ち手を見直す。',

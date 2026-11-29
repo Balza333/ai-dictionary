@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>略語の発音試聴 | ITパスポート</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="audio.css">
+  <script src="materials/ai-dictionary.js" defer></script>
+  <script src="materials/catalog.js" defer></script>
+  <script src="pronunciation-preview.js" defer></script>
+</head>
+<body>
+  <main class="audio-main">
+    <a class="back-link" href="index.html?material=it-passport">← ITパスポートへ</a>
+    <h1>略語の発音試聴</h1>
+    <p class="audio-lead">KPIから再生すると、7語を順に聞けます。途中の語から聞くには、下の一覧で選んでください。</p>
+    <section class="audio-player" aria-label="発音プレーヤー">
+      <label for="previewTerm">試聴する用語</label>
+      <select id="previewTerm"></select>
+      <p id="previewEnglish" class="english" lang="en"></p>
+      <audio id="previewPlayer" controls preload="none" aria-label="略語の試聴" style="width: 100%"></audio>
+      <p id="previewStatus" role="status"></p>
+      <a class="back-link" id="previewDetail">用語の詳細へ →</a>
+    </section>
+    <p class="audio-help">AivisSpeech: コハク（ノーマル・非公式の合成音声） · <a href="https://github.com/Aivis-Project/ACML/blob/master/ACML-1.0.md">ACML 1.0</a></p>
+  </main>
+</body>
+</html>
