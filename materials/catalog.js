@@ -213,11 +213,15 @@ const IT_PASSPORT_MATERIAL = (() => {
   }
   Object.assign(terms[0], {
     abbreviation: 'KPI', reading: 'ケーピーアイ',
+    showEnglishInQuick: true,
+    pronunciationPreview: 'commute-media/kpi-pronunciation.mp3',
     wordParts: [['Key', '重要な'], ['Performance', '業績・成果'], ['Indicator', '指標']],
-    purpose: '最終目標に向けた進み具合を早めに把握し、改善が必要な活動を見つける。',
-    mechanism: '最終目標に影響する活動を選び、測り方と確認頻度を決める。結果を定期的に見て活動を見直す。',
+    purpose: '最終結果が出る前に、目標に向けて計画どおり進んでいるかを確かめ、次に何を改善するか判断するために使う。',
+    mechanism: 'まず最終目標を決め、達成に影響する活動や途中成果を選ぶ。次に、計算方法・目標値・確認頻度を決める。目標との差が出たら理由を調べ、打ち手を見直す。',
+    example: '年間売上1億円を目標に、月間の有効商談件数と契約率を追う。商談件数は計画どおりなのに契約率が下がったら、商談を増やす前に、失注理由や提案内容を確認する。',
+    measurementPitfall: 'メールの送信件数は数えやすいが、送信が増えても有効な商談につながらなければ、売上目標への進み具合は分かりにくい。目標とつながりがあり、数字を見た後に何を変えるか判断できる指標を選ぶ。',
     comparisons: [
-      {termId: 'kgi', text: 'KGIは最終目標の達成度を測る。KPIはその目標に至る途中の進捗や成果を測る。'},
+      {termId: 'kgi', text: 'KGIは最終結果を見る指標。この例では年間売上で、1億円がその目標値。KPIは途中の進み具合を見る指標で、月間の有効商談件数や契約率が当てはまる。'},
       {termId: 'csf', text: 'CSFは成功に欠かせない条件。KPIは活動や成果を数値で追う指標。'}
     ],
     diagram: {src: 'materials/kpi.svg', alt: '年間売上というKGIに向け、月間商談件数と契約率を別々のKPIとして測る。'}

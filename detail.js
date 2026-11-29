@@ -46,6 +46,24 @@
   const english = get('detailEnglish');
   english.textContent = term.english ?? '';
   english.hidden = !term.english;
+  if (term.showEnglishInQuick) english.lang = 'en';
+  if (term.pronunciationPreview) {
+    const preview = document.createElement('section');
+    preview.className = 'audio-notes';
+    const heading = document.createElement('h2');
+    heading.textContent = 'コハク先生の発音を聞く';
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.src = term.pronunciationPreview;
+    audio.setAttribute('aria-label', term.name + 'の発音試聴');
+    audio.style.width = '100%';
+    const credit = document.createElement('p');
+    credit.className = 'map-note';
+    credit.textContent = 'AivisSpeech: コハク（ノーマル・非公式の合成音声） · ACML 1.0';
+    preview.append(heading, audio, credit);
+    rich.before(preview);
+  }
   paragraph('読み方', term.reading);
   if (term.abbreviation && term.abbreviation !== term.name) paragraph('略称', term.abbreviation);
   if (term.wordParts?.length) {
@@ -63,6 +81,7 @@
   paragraph('目的', term.purpose);
   paragraph('仕組み', term.mechanism);
   paragraph('具体例', term.example);
+  paragraph('指標を選ぶときの注意', term.measurementPitfall);
   const related = document.createElement('ul');
   for (const edge of TERM_RELATIONS) {
     const id = edge.a === term.id ? edge.b : edge.b === term.id ? edge.a : null;
@@ -115,7 +134,7 @@
   const buttons = [...get('detailModes').querySelectorAll('button')];
   function showMode(mode) {
     rich.hidden = mode === 'quick';
-    english.hidden = mode === 'quick' || !term.english;
+    english.hidden = !term.english || (mode === 'quick' && !term.showEnglishInQuick);
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
   }
   let saved = null;
