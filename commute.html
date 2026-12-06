@@ -15,6 +15,8 @@
   <script src="commute-media/it-passport.js" defer></script>
   <script src="commute-media/it-passport-strategy-expansions.js" defer></script>
   <script src="commute-media/it-passport-project-expansions.js" defer></script>
+  <script src="commute-media/it-passport-additional-expansions.js" defer></script>
+  <script src="commute-media/it-passport-all-expansions.js" defer></script>
   <script src="commute-plan.js" defer></script>
   <script src="commute.js" defer></script>
 </head>
@@ -26,9 +28,13 @@
     <div id="commuteContent" hidden>
     <nav id="commuteFormats" class="audio-transport commute-formats" aria-label="音声版" hidden>
       <a id="commuteQuick" class="back-link" href="commute.html?material=it-passport">速習版</a>
-      <a id="commuteExpansions" class="back-link" href="commute.html?material=it-passport&amp;format=expansions">略語も聞く（試作）</a>
+      <a id="commuteExpansions" class="back-link" href="commute.html?material=it-passport&amp;format=expansions">略語も聞く</a>
     </nav>
-    <nav id="commuteExpansionChapters" class="audio-transport commute-formats" aria-label="試作版の章" hidden></nav>
+    <div id="commuteExpansionChapters" class="audio-fields" hidden>
+      <label for="commuteExpansionChapter">略語版の章
+        <select id="commuteExpansionChapter"></select>
+      </label>
+    </div>
     <section class="audio-player" aria-labelledby="commuteTerm">
       <p id="commuteChapter" class="audio-help"></p>
       <p id="commuteActive" class="audio-help"></p>

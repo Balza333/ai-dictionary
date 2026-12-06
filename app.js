@@ -36,7 +36,8 @@ function render() {
     const badge = document.createElement('span'); badge.className = 'badge cat-' + categories.indexOf(term.category); badge.textContent = term.category;
     const star = button(favorite ? '★' : '☆', 'star'); star.setAttribute('aria-label', term.name + 'をお気に入り' + (favorite ? 'から解除' : 'に登録')); star.setAttribute('aria-pressed', favorite); star.dataset.action = 'favorites'; star.dataset.id = term.id;
     top.append(badge, star);
-    const title = document.createElement('h3'); title.textContent = term.name;
+    const title = document.createElement('h3'); title.textContent = term.previewNarration?.spokenAbbreviation
+      ? term.name + '（' + term.abbreviation + '）' : term.name;
     const english = document.createElement('div'); english.className = 'english';
     english.textContent = termEnglishForDisplay(term) || (term.english == null ? term.translation ?? '' : '');
     english.hidden = !english.textContent;

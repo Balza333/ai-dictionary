@@ -8,7 +8,8 @@
     return;
   }
   document.title = term.name + ' | ' + MATERIAL.title;
-  get('detailName').textContent = term.name;
+  get('detailName').textContent = term.previewNarration?.spokenAbbreviation
+    ? term.name + '（' + term.abbreviation + '）' : term.name;
   get('detailDescription').textContent = termDefinition(term) ?? '';
   if (term.syllabusNote) {
     const note = document.createElement('p');
@@ -17,7 +18,7 @@
     get('detailDescription').after(note);
   }
   const translation = get('detailTranslation');
-  translation.hidden = !term.translation;
+  translation.hidden = !term.translation || Boolean(term.previewNarration?.spokenAbbreviation && term.translation === term.name);
   translation.textContent = term.translation ?? '';
   const chapter = MATERIAL.chapters.find(item => item.id === term.chapterId);
   get('detailCategory').textContent = term.category;
@@ -45,6 +46,12 @@
   }
   const english = get('detailEnglish');
   if (term.englishDisplay === 'expansion') english.lang = 'en';
+  if (term.previewNarration?.englishIntro) {
+    const note = document.createElement('p');
+    note.className = 'map-note';
+    note.textContent = '英語表記は名称の由来です。';
+    english.after(note);
+  }
   if (term.pronunciationPreview) {
     const preview = document.createElement('section');
     preview.className = 'audio-notes';

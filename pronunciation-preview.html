@@ -14,8 +14,10 @@
   <main class="audio-main">
     <a class="back-link" href="index.html?material=it-passport">← ITパスポートへ</a>
     <h1>略語の発音試聴</h1>
-    <p class="audio-lead">KPIから再生すると、7語を順に聞けます。途中の語から聞くには、下の一覧で選んでください。</p>
+    <p class="audio-lead">初回の7語、または追加分の章を選び、再生を押してください。選んだ範囲の中で、用語が順に切り替わります。</p>
     <section class="audio-player" aria-label="発音プレーヤー">
+      <label for="previewChapter">試聴する範囲</label>
+      <select id="previewChapter"></select>
       <label for="previewTerm">試聴する用語</label>
       <select id="previewTerm"></select>
       <p id="previewEnglish" class="english" lang="en"></p>

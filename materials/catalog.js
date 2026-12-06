@@ -169,6 +169,51 @@ const IT_PASSPORT_SUPPLEMENTS = {
   scrum: {label: 'The Scrum Guide', url: 'https://scrumguides.org/scrum-guide.html'}
 };
 
+// Additional English expansions and preview-only narration options.
+const IT_PASSPORT_PRONUNCIATION = {
+  "csr": {english: "Corporate Social Responsibility", translation: "企業の社会的責任"},
+  "bcp": {english: "Business Continuity Plan", translation: "事業継続計画", pauseAfter: [2]},
+  "bcm": {english: "Business Continuity Management", translation: "事業継続マネジメント", pauseAfter: [2]},
+  "ooda": {english: "Observe, Orient, Decide, Act", translation: "観察、状況判断、意思決定、行動", definition: "この四つを繰り返し、変化する状況に対応する方法です。"},
+  "dx": {english: "Digital Transformation", translation: "デジタルトランスフォーメーション"},
+  "roe": {english: "Return on Equity", translation: "自己資本利益率"},
+  "roa": {english: "Return on Assets", translation: "総資産利益率"},
+  "ppm": {english: "Product Portfolio Management", translation: "製品・事業ポートフォリオ管理"},
+  "four-p": {english: "Product, Price, Place, Promotion", translation: "製品、価格、流通、販売促進", definition: "マーケティング施策を考える四つの要素です。"},
+  "crm": {english: "Customer Relationship Management", translation: "顧客関係管理"},
+  "scm": {english: "Supply Chain Management", translation: "供給連鎖管理"},
+  "erp": {english: "Enterprise Resource Planning", translation: "企業資源計画"},
+  "bpr": {english: "Business Process Reengineering", translation: "業務プロセスの抜本的な再設計", definition: "仕事の流れや役割を、目的から組み直すことです。", pauseAfter: [2]},
+  "bpm": {english: "Business Process Management", translation: "業務プロセス管理", pauseAfter: [2]},
+  "rfi": {english: "Request for Information", translation: "情報提供依頼書", definition: "調達の初期に候補先から製品や技術の情報を集めるために使います。", pauseAfter: [2]},
+  "rfp": {english: "Request for Proposal", translation: "提案依頼書", definition: "調達の要件や条件を示し、候補先から具体的な提案を求めるために使います。", pauseAfter: [2]},
+  "devops": {english: "Development, Operations", translation: "開発と運用"},
+  "itil": {english: "Information Technology Infrastructure Library", translation: "ITサービス管理の実践知識体系", definition: "サービスの提供と改善に役立つ実践をまとめた枠組みです。", englishIntro: '名称の由来となった英語です'},
+  "sla": {english: "Service Level Agreement", translation: "サービスレベル合意"},
+  "slm": {english: "Service Level Management", translation: "サービスレベル管理"},
+  "rto": {english: "Recovery Time Objective", translation: "目標復旧時間", pauseAfter: [1,2]},
+  "rpo": {english: "Recovery Point Objective", translation: "目標復旧時点", pauseAfter: [1,2]},
+  "xor": {english: "Exclusive OR", translation: "排他的論理和", abbreviation: "XOR", spokenAbbreviation: "エックスオア"},
+  "cpu": {english: "Central Processing Unit", translation: "中央処理装置"},
+  "gpu": {english: "Graphics Processing Unit", translation: "画像処理装置"},
+  "ram": {english: "Random Access Memory", translation: "ランダムアクセスメモリ", definition: "読み書きできる作業用メモリです。一般的な主記憶用のラムは、電源を切ると内容を失います。", pauseAfter: [2]},
+  "rom": {english: "Read-Only Memory", translation: "読み出し専用メモリ", definition: "主に読み出しに使い、電源を切っても内容を保持します。", pauseAfter: [1]},
+  "raid": {english: "Redundant Array of Independent Disks", translation: "独立したディスクの冗長配列", definition: "複数の記憶装置を一つとして扱う技術です。方式によって性能や耐障害性が変わり、レイドゼロには冗長性がありません。"},
+  "mtbf": {english: "Mean Time Between Failures", translation: "平均故障間動作時間", pauseAfter: [2]},
+  "mttr": {english: "Mean Time To Repair", translation: "平均修復時間", pauseAfter: [2]},
+  "saas": {english: "Software as a Service", translation: "ソフトウェアをサービスとして提供", pauseAfter: [1]},
+  "paas": {english: "Platform as a Service", translation: "実行基盤をサービスとして提供", pauseAfter: [1]},
+  "iaas": {english: "Infrastructure as a Service", translation: "IT基盤をサービスとして提供", pauseAfter: [1]},
+  "rdb": {english: "Relational Database", translation: "関係データベース"},
+  "sql": {english: "Structured Query Language", translation: "構造化問い合わせ言語"},
+  "tcp-ip": {english: "Transmission Control Protocol / Internet Protocol", translation: "伝送制御プロトコル、インターネットプロトコル"},
+  "dns": {english: "Domain Name System", translation: "ドメイン名システム"},
+  "dhcp": {english: "Dynamic Host Configuration Protocol", translation: "動的ホスト構成プロトコル", definition: "アイピーアドレスなどのネットワーク設定を端末に自動で割り当てる仕組みです。"},
+  "http": {english: "Hypertext Transfer Protocol", translation: "ハイパーテキスト転送プロトコル"},
+  "vpn": {english: "Virtual Private Network", translation: "仮想専用ネットワーク"},
+  "mfa": {english: "Multi-factor Authentication", translation: "多要素認証", abbreviation: "MFA", spokenAbbreviation: "エムエフエー"},
+};
+
 const IT_PASSPORT_MATERIAL = (() => {
   const categories = ['経営戦略', 'プロジェクトマネジメント', '情報セキュリティ'];
   const chapters = [
@@ -252,6 +297,17 @@ const IT_PASSPORT_MATERIAL = (() => {
         ...(id === 'digital-signature' ? {reading: 'ディジタル署名とも表記'} : {})
       });
     }
+  }
+  for (const term of terms) {
+    const preview = IT_PASSPORT_PRONUNCIATION[term.id];
+    if (!preview) continue;
+    const {english, translation, abbreviation, ...narration} = preview;
+    Object.assign(term, {
+      english, translation, englishDisplay: 'expansion',
+      ...(abbreviation ? {abbreviation} : {}),
+      pronunciationPreview: 'commute-media/' + term.id + '-pronunciation.mp3',
+      previewNarration: narration
+    });
   }
   const relations = [
     ['kpi', 'kgi', '目標と指標', 'KGIで最終結果を、KPIで途中の進捗を追う。'],

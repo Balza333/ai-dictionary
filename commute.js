@@ -5,7 +5,8 @@
   const expansions = offersExpansions && MATERIAL_PARAMS.get('format') === 'expansions';
   const registered = expansions ? {
     ...IT_PASSPORT_STRATEGY_EXPANSIONS,
-    sources: [...IT_PASSPORT_STRATEGY_EXPANSIONS.sources, IT_PASSPORT_PROJECT_EXPANSIONS]
+    sources: [...IT_PASSPORT_STRATEGY_EXPANSIONS.sources, IT_PASSPORT_PROJECT_EXPANSIONS,
+      ...IT_PASSPORT_ADDITIONAL_EXPANSIONS, IT_PASSPORT_ALL_EXPANSIONS]
   } : MATERIAL.commute?.manifest();
   if (!registered || registered.materialId !== MATERIAL.id || !registered.sources.length) {
     get('commuteIntro').textContent = MATERIAL.title + 'の通勤用音声は準備中です。通常の音声学習を利用できます。';
@@ -16,9 +17,9 @@
   if (offersExpansions) get(expansions ? 'commuteExpansions' : 'commuteQuick').setAttribute('aria-current', 'page');
   get('commuteIntro').textContent = 'コハクの音声で、用語名と解説を聞けます。画面をロックする前に再生を始めてください。';
   if (expansions) {
-    get('commuteIntro').textContent = '試作版では経営戦略の5語、またはプロジェクトマネジメントの2語を1章ずつ再生できます。全章・他の章・ランダム再生は速習版で使えます。画面をロックする前に再生してください。';
-    get('commuteStart').textContent = 'この章を最初から再生';
-    get('commuteApplyHelp').textContent = 'リピートの変更は「この章を最初から再生」で適用します。速度はすぐ反映されます。';
+    const {chapterIds, cues} = IT_PASSPORT_ALL_EXPANSIONS;
+    get('commuteIntro').textContent = '全' + chapterIds.length + '章・' + cues.length +
+      '語の略語を章別または全章連続で聞けます。ランダム再生は速習版で使えます。画面をロックする前に再生してください。';
   }
   const manifest = {...registered, chapterIds: MATERIAL.chapters.map(chapter => chapter.id)};
   const audio = get('commuteAudio');
@@ -39,23 +40,28 @@
   };
   const chapterKey = 'commute-expansions-chapter';
   const requestedChapter = expansions ? MATERIAL_PARAMS.get('chapter') ?? storage(chapterKey) : null;
-  const expansionChapter = chapterIds.includes(requestedChapter) ? requestedChapter : chapterIds[0];
+  const allExpansions = expansions && requestedChapter === 'all';
+  const expansionChapter = allExpansions || chapterIds.includes(requestedChapter) ? requestedChapter : chapterIds[0];
+  const expansionSelection = allExpansions ? chapterIds : [expansionChapter];
   // The original expansion keys remain the strategy chapter's keys.
   const expansionSuffix = expansionChapter === 'strategy' ? '' : '-' + expansionChapter;
   const sessionKey = expansions ? 'commute-expansions-session' + expansionSuffix : 'commute-session';
   const settingsKey = expansions ? 'commute-expansions-settings' + expansionSuffix : 'commute-settings';
   if (expansions) {
-    const chapterNav = get('commuteExpansionChapters');
-    chapterNav.hidden = false;
+    get('commuteExpansionChapters').hidden = false;
+    const chapterPicker = get('commuteExpansionChapter');
+    chapterPicker.add(new Option('全章連続（' + IT_PASSPORT_ALL_EXPANSIONS.cues.length + '語）', 'all'));
     for (const source of chapterSources) {
       const id = source.chapterIds[0];
-      const link = document.createElement('a');
-      link.className = 'back-link';
-      link.href = get('commuteExpansions').href + '&chapter=' + encodeURIComponent(id);
-      link.textContent = chapterTitles.get(id) + '（' + source.cues.length + '語）';
-      if (id === expansionChapter) link.setAttribute('aria-current', 'page');
-      chapterNav.append(link);
+      chapterPicker.add(new Option(chapterTitles.get(id) + '（' + source.cues.length + '語）', id));
     }
+    chapterPicker.value = expansionChapter;
+    const startText = allExpansions ? '全章を最初から再生' : 'この章を最初から再生';
+    get('commuteStart').textContent = startText;
+    get('commuteApplyHelp').textContent = 'リピートの変更は「' + startText + '」で適用します。速度はすぐ反映されます。';
+    chapterPicker.addEventListener('change', () => {
+      location.href = get('commuteExpansions').href + '&chapter=' + encodeURIComponent(chapterPicker.value);
+    });
     write(chapterKey, expansionChapter);
     window.addEventListener('pageshow', event => {
       if (event.persisted) {
@@ -101,11 +107,11 @@
   }
   get('commuteScope').hidden = expansions || !checks.length;
   get('commuteOrderField').hidden = expansions || !checks.length;
-  const selection = () => expansions ? [expansionChapter] : checks.filter(input => input.checked).map(input => input.value);
+  const selection = () => expansions ? expansionSelection : checks.filter(input => input.checked).map(input => input.value);
   const makePlan = (ids, mode, sequence) => COMMUTE_PLAN.build(manifest, ids, mode, sequence);
   let activeOrder = normalizedOrder(saved?.order);
   let activeRepeat = normalizedRepeat(saved?.repeat);
-  const defaultSelection = expansions ? [expansionChapter] : chapterIds;
+  const defaultSelection = expansions ? expansionSelection : chapterIds;
   let plan = makePlan(!expansions && Array.isArray(saved?.selected) ? saved.selected : defaultSelection, activeOrder, saved?.sequence);
   const scopeRemoved = Boolean(saved && !plan.sources.length);
   if (scopeRemoved) plan = makePlan(defaultSelection, activeOrder);
@@ -317,7 +323,8 @@
   showSession();
   if (hasSession) load(sourceIndex, restored.position);
   else {
-    get('commuteTerm').textContent = expansions ? chapterTitles.get(expansionChapter) : '学習範囲を選んで再生';
+    get('commuteTerm').textContent = allExpansions ? '全章連続' :
+      expansions ? chapterTitles.get(expansionChapter) : '学習範囲を選んで再生';
     get('commutePosition').textContent = '';
   }
   if (scopeRemoved) status.textContent = '前回の学習範囲が見つからないため、収録範囲の先頭から再開できます。';
