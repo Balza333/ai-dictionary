@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>略語カード | ITパスポート</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="abbreviation-cards.css">
+  <script src="materials/ai-dictionary.js" defer></script>
+  <script src="materials/catalog.js" defer></script>
+  <script src="materials/abbreviation-cards.js" defer></script>
+  <script src="state.js" defer></script>
+  <script src="abbreviation-cards.js" defer></script>
+</head>
+<body>
+  <main class="flashcards">
+    <a class="back-link" href="index.html?material=it-passport">← 学習ホーム</a>
+    <h1>略語カード</h1>
+    <label for="cardMode">学習モード</label>
+    <select id="cardMode">
+      <option value="ordered">順番に学習</option>
+      <option value="shuffle">シャッフル</option>
+      <option value="check">10枚だけ高速チェック</option>
+      <option value="weak">苦手カードのみ復習</option>
+    </select>
+    <p id="cardSummary"></p>
+    <p id="cardPosition" role="status"></p>
+    <button id="flashcard" class="flashcard" type="button" aria-expanded="false">
+      <span id="cardName"></span>
+      <span id="cardAnswer" hidden>
+        <strong id="cardEnglish" lang="en"></strong>
+        <span id="cardTranslation"></span>
+        <span id="cardMeaning"></span>
+      </span>
+      <span id="cardHint"></span>
+    </button>
+    <p id="cardMessage" role="status" hidden></p>
+    <div class="flashcard-actions" id="cardRatings" hidden>
+      <button type="button" id="cardWeak">まだ苦手</button>
+      <button type="button" id="cardMastered">覚えた</button>
+    </div>
+    <div class="flashcard-actions">
+      <button type="button" id="cardPrev">前へ</button>
+      <button type="button" id="cardNext">次へ</button>
+    </div>
+    <button type="button" id="cardRestart" hidden>もう一度学習する</button>
+    <p id="cardSaveError" role="status" hidden>評価をこのページでは使えますが、端末に保存できませんでした。</p>
+    <a class="back-link" href="pronunciation-preview.html">コハク先生の発音試聴 →</a>
+  </main>
+</body>
+</html>

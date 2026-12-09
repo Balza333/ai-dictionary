@@ -88,6 +88,7 @@ for (const material of MATERIALS) {
   materialSelect.append(option);
 }
 materialSelect.value = MATERIAL.id;
+$('abbreviationCardsLink').hidden = MATERIAL.id !== 'it-passport';
 if (MATERIAL_PARAMS.get('material') === MATERIAL.id) LEARNING_STORAGE.select(MATERIAL.id);
 materialSelect.addEventListener('change', () => {
   LEARNING_STORAGE.select(materialSelect.value);

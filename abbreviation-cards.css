@@ -1,0 +1,37 @@
+.flashcards { max-width: 620px; padding-block: 16px 28px; }
+.flashcards h1 { margin-block: 4px 18px; }
+.flashcards label, #cardSummary, #cardPosition { color: var(--muted); }
+.flashcards button, .flashcards select {
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  background: #162131;
+  font: inherit;
+}
+.flashcards button:focus-visible, .flashcards select:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+.flashcards select, #cardRestart { display: block; width: 100%; margin-top: 8px; }
+.flashcards button:disabled { opacity: .55; cursor: default; }
+.flashcards .flashcard {
+  width: 100%;
+  min-height: 210px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 18px;
+  border-color: #365653;
+  background: #142a30;
+  overflow-wrap: anywhere;
+}
+#cardName { color: var(--mint); font-size: clamp(1.65rem, 7vw, 2.6rem); font-weight: 700; }
+#cardAnswer { display: grid; gap: 8px; max-width: 100%; }
+#cardEnglish { font-size: clamp(1.1rem, 4.5vw, 1.5rem); }
+#cardHint { color: var(--muted); font-size: .85rem; }
+.flashcard-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block: 8px; }
+#cardMastered { background: var(--mint); color: #102b29; }
