@@ -13,4 +13,5 @@
 #commuteChapter:empty { display: none; }
 
 .commute-formats a { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.commute-formats { flex-wrap: wrap; }
 .commute-formats a[aria-current="page"] { background: #173038; border-color: var(--mint); }

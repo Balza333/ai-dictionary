@@ -22,6 +22,7 @@ const resume = 'learning-v1:it-passport:commute-session';
     await page.selectOption('#materialSelect', 'it-passport');
     await page.waitForURL('**/index.html?material=it-passport');
     await page.evaluate(keys => keys.forEach(key => localStorage.setItem(key, '{"keep":true}')), [progress, resume]);
+    await page.evaluate(key => localStorage.setItem(key, '{"wbs":"mastered"}'), key);
     await link.click();
     await page.waitForURL('**/abbreviation-cards.html');
     const card = page.locator('#flashcard');
@@ -34,18 +35,30 @@ const resume = 'learning-v1:it-passport:commute-session';
     await card.tap();
     assert.equal(await page.locator('#cardEnglish').textContent(), 'Key Performance Indicator');
     assert.equal(await page.locator('#cardTranslation').textContent(), '重要業績評価指標');
+    const audio = page.locator('#flashcardAudio');
+    assert.ok(await audio.evaluate(player => player.paused && !player.getAttribute('src')));
+    await page.locator('#cardPlayAudio').tap();
+    await page.waitForFunction(() => {
+      const player = document.querySelector('#flashcardAudio');
+      return !player.paused && player.currentTime > 0;
+    });
+    assert.equal(await audio.getAttribute('src'), 'commute-media/kpi-pronunciation.mp3');
+    assert.equal(await card.getAttribute('aria-expanded'), 'true');
     await card.tap();
     await front();
     await card.focus();
     await page.keyboard.press('Space');
     assert.equal(await card.getAttribute('aria-expanded'), 'true');
+    await page.locator('#cardPlayAudio').tap();
+    await page.waitForFunction(() => !document.querySelector('#flashcardAudio').paused);
     await page.locator('#cardNext').tap();
+    assert.ok(await audio.evaluate(player => player.paused && !player.getAttribute('src')));
     assert.equal(await id(), 'kgi');
     await front();
     await page.locator('#cardPrev').tap();
     assert.equal(await id(), 'kpi');
     await front();
-    assert.equal(await page.evaluate(key => localStorage.getItem(key), key), null);
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), key), '{"wbs":"mastered"}');
     await mode.selectOption('weak');
     await page.getByText('苦手カードはありません。').waitFor();
     await mode.selectOption('ordered');
@@ -59,25 +72,61 @@ const resume = 'learning-v1:it-passport:commute-session';
     await card.tap();
     await page.locator('#cardMastered').tap();
     await page.getByText('苦手カードはありません。').waitFor();
-    assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key), {kpi: 'mastered'});
+    assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key), {wbs: 'mastered', kpi: 'mastered'});
     assert.deepEqual(await page.evaluate(keys => keys.map(key => localStorage.getItem(key)), [progress, resume]),
       ['{"keep":true}', '{"keep":true}']);
-    for (const [value, count] of [['shuffle', 20], ['check', 10]]) {
+    const cards = await page.evaluate(() => ABBREVIATION_CARDS);
+    assert.equal(cards.length, 150);
+    assert.equal(new Set(cards.map(card => card.id)).size, 150);
+    assert.ok(cards.every(card => card.name && card.english && card.translation && card.definition));
+    const audioIds = await page.evaluate(() => IT_PASSPORT_MATERIAL.terms.filter(term => term.pronunciationPreview).map(term => term.id));
+    assert.equal(audioIds.length, 48);
+    for (const termId of audioIds) assert.ok(cards.some(card => card.id === termId));
+    const field = page.locator('#cardField');
+    await field.selectOption('management');
+    await mode.selectOption('ordered');
+    assert.equal(await id(), 'wbs');
+    assert.match(await page.locator('#cardPosition').textContent(), /覚えた/);
+    const management = cards.filter(card => card.field === 'management');
+    for (const [value, count] of [['shuffle', management.length], ['check', 10]]) {
       await mode.selectOption(value);
       const seen = new Set();
       for (let i = 0; i < count; i++) {
-        seen.add(await id());
+        const current = await id();
+        assert.ok(management.some(card => card.id === current));
+        seen.add(current);
         await front();
         await page.locator('#cardNext').tap();
       }
       assert.equal(seen.size, count);
       await page.getByText('このセットは終了です。').waitFor();
     }
+    await field.selectOption('strategy');
+    assert.ok(cards.some(card => card.id === 'kpi' && card.field === 'strategy'));
+    await mode.selectOption('ordered');
+    await card.tap();
+    await page.locator('#cardWeak').tap();
+    await field.selectOption('technology');
+    await mode.selectOption('weak');
+    await page.getByText('苦手カードはありません。').waitFor();
+    await field.selectOption('strategy');
+    assert.equal(await id(), 'kpi');
+    await front();
+    await field.selectOption('all');
     await mode.selectOption('ordered');
     for (let i = 0; i < 19; i++) await page.locator('#cardNext').tap();
     await card.tap();
     assert.equal(await page.locator('#cardEnglish').textContent(), 'Dynamic Host Configuration Protocol');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (const width of [320, 390]) {
+      await page.setViewportSize({width, height: 720});
+      const controls = await page.locator('#cardPrev,#cardNext,#cardWeak,#cardMastered').evaluateAll(buttons =>
+        Object.fromEntries(buttons.map(button => [button.id, button.getBoundingClientRect().toJSON()])));
+      assert.ok(controls.cardPrev.bottom <= controls.cardWeak.top);
+      assert.ok(controls.cardNext.bottom <= controls.cardMastered.top);
+      assert.ok(controls.cardPrev.left < controls.cardNext.left && controls.cardWeak.left < controls.cardMastered.left);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
     assert.ok(await page.locator('#cardNext').isEnabled());
     assert.deepEqual(errors, []);
 

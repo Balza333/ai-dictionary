@@ -3,7 +3,9 @@
   document.title = '通勤モード | ' + MATERIAL.title;
   const offersExpansions = MATERIAL.id === IT_PASSPORT_STRATEGY_EXPANSIONS.materialId;
   const expansions = offersExpansions && MATERIAL_PARAMS.get('format') === 'expansions';
-  const registered = expansions ? {
+  const cardProgram = offersExpansions && MATERIAL_PARAMS.get('format') === 'cards';
+  const fixedScope = expansions || cardProgram;
+  const registered = cardProgram ? IT_PASSPORT_CARD_AUDIO : expansions ? {
     ...IT_PASSPORT_STRATEGY_EXPANSIONS,
     sources: [...IT_PASSPORT_STRATEGY_EXPANSIONS.sources, IT_PASSPORT_PROJECT_EXPANSIONS,
       ...IT_PASSPORT_ADDITIONAL_EXPANSIONS, IT_PASSPORT_ALL_EXPANSIONS]
@@ -14,14 +16,19 @@
   }
   get('commuteContent').hidden = false;
   get('commuteFormats').hidden = !offersExpansions;
-  if (offersExpansions) get(expansions ? 'commuteExpansions' : 'commuteQuick').setAttribute('aria-current', 'page');
+  const formatLink = get(cardProgram ? 'commuteCardAudio' : expansions ? 'commuteExpansions' : 'commuteQuick');
+  if (offersExpansions) formatLink.setAttribute('aria-current', 'page');
   get('commuteIntro').textContent = 'コハクの音声で、用語名と解説を聞けます。画面をロックする前に再生を始めてください。';
   if (expansions) {
     const {chapterIds, cues} = IT_PASSPORT_ALL_EXPANSIONS;
     get('commuteIntro').textContent = '全' + chapterIds.length + '章・' + cues.length +
       '語の略語を章別または全章連続で聞けます。ランダム再生は速習版で使えます。画面をロックする前に再生してください。';
   }
-  const manifest = {...registered, chapterIds: MATERIAL.chapters.map(chapter => chapter.id)};
+  if (cardProgram) {
+    get('commuteIntro').textContent = '略語150語を全分野または分野別に聞けます。画面をロックする前に再生してください。';
+    get('commuteExpansionLabel').textContent = '略語150語の再生範囲';
+  }
+  const manifest = cardProgram ? registered : {...registered, chapterIds: MATERIAL.chapters.map(chapter => chapter.id)};
   const audio = get('commuteAudio');
   const rate = get('commuteRate');
   const order = get('commuteOrder');
@@ -31,38 +38,45 @@
   const status = get('commuteStatus');
   const session = navigator.mediaSession;
   const names = new Map(TERMS.map(term => [term.id, term.name]));
-  const chapterTitles = new Map(MATERIAL.chapters.map(chapter => [chapter.id, chapter.title]));
+  const chapterTitles = new Map(cardProgram ? Object.entries(manifest.fields) :
+    MATERIAL.chapters.map(chapter => [chapter.id, chapter.title]));
   const chapterSources = manifest.chapterIds.map(id => manifest.sources.find(source =>
     source.chapterIds.length === 1 && source.chapterIds[0] === id)).filter(Boolean);
   const chapterIds = chapterSources.map(source => source.chapterIds[0]);
   const storage = kind => {
     try {return LEARNING_STORAGE.read(MATERIAL.id, kind);} catch {return null;}
   };
-  const chapterKey = 'commute-expansions-chapter';
-  const requestedChapter = expansions ? MATERIAL_PARAMS.get('chapter') ?? storage(chapterKey) : null;
-  const allExpansions = expansions && requestedChapter === 'all';
-  const expansionChapter = allExpansions || chapterIds.includes(requestedChapter) ? requestedChapter : chapterIds[0];
-  const expansionSelection = allExpansions ? chapterIds : [expansionChapter];
+  const chapterKey = cardProgram ? 'commute-cards-scope' : 'commute-expansions-chapter';
+  const scopeParam = cardProgram ? 'scope' : 'chapter';
+  const requestedChapter = fixedScope ? MATERIAL_PARAMS.get(scopeParam) ?? storage(chapterKey) : null;
+  const scope = requestedChapter === 'all' || chapterIds.includes(requestedChapter)
+    ? requestedChapter : cardProgram ? 'all' : chapterIds[0];
+  const allSelected = scope === 'all';
+  const fixedSelection = allSelected ? chapterIds : [scope];
   // The original expansion keys remain the strategy chapter's keys.
-  const expansionSuffix = expansionChapter === 'strategy' ? '' : '-' + expansionChapter;
-  const sessionKey = expansions ? 'commute-expansions-session' + expansionSuffix : 'commute-session';
-  const settingsKey = expansions ? 'commute-expansions-settings' + expansionSuffix : 'commute-settings';
-  if (expansions) {
+  const expansionSuffix = scope === 'strategy' ? '' : '-' + scope;
+  const sessionKey = cardProgram ? 'commute-cards-session-' + scope :
+    expansions ? 'commute-expansions-session' + expansionSuffix : 'commute-session';
+  const settingsKey = cardProgram ? 'commute-cards-settings-' + scope :
+    expansions ? 'commute-expansions-settings' + expansionSuffix : 'commute-settings';
+  const scopeTitle = allSelected ? (cardProgram ? '全分野' : '全章連続') : chapterTitles.get(scope);
+  if (fixedScope) {
     get('commuteExpansionChapters').hidden = false;
     const chapterPicker = get('commuteExpansionChapter');
-    chapterPicker.add(new Option('全章連続（' + IT_PASSPORT_ALL_EXPANSIONS.cues.length + '語）', 'all'));
+    const allSource = cardProgram ? manifest.sources.find(source => source.id === 'cards-all') : IT_PASSPORT_ALL_EXPANSIONS;
+    chapterPicker.add(new Option((cardProgram ? '全分野' : '全章連続') + '（' + allSource.cues.length + '語）', 'all'));
     for (const source of chapterSources) {
       const id = source.chapterIds[0];
       chapterPicker.add(new Option(chapterTitles.get(id) + '（' + source.cues.length + '語）', id));
     }
-    chapterPicker.value = expansionChapter;
-    const startText = allExpansions ? '全章を最初から再生' : 'この章を最初から再生';
+    chapterPicker.value = scope;
+    const startText = cardProgram ? '最初から再生' : allSelected ? '全章を最初から再生' : 'この章を最初から再生';
     get('commuteStart').textContent = startText;
     get('commuteApplyHelp').textContent = 'リピートの変更は「' + startText + '」で適用します。速度はすぐ反映されます。';
     chapterPicker.addEventListener('change', () => {
-      location.href = get('commuteExpansions').href + '&chapter=' + encodeURIComponent(chapterPicker.value);
+      location.href = formatLink.href + '&' + scopeParam + '=' + encodeURIComponent(chapterPicker.value);
     });
-    write(chapterKey, expansionChapter);
+    write(chapterKey, scope);
     window.addEventListener('pageshow', event => {
       if (event.persisted) {
         // Re-read checkpoints if the browser restores an older document from history.
@@ -72,9 +86,9 @@
     });
   }
   // Do not overwrite v2 or its legacy origin. A newer session wins, even if its position is zero.
-  const saved = storage(sessionKey) ?? (expansions ? null : storage('commute'));
+  const saved = storage(sessionKey) ?? (fixedScope ? null : storage('commute'));
   const preferences = storage(settingsKey) ?? saved ?? {};
-  const normalizedOrder = value => !expansions && value === 'random' ? 'random' : 'ordered';
+  const normalizedOrder = value => !fixedScope && value === 'random' ? 'random' : 'ordered';
   const normalizedRepeat = value => value === 'repeat' ? 'repeat' : 'once';
   const validRate = value => [...rate.options].some(option => option.value === value);
   const formatTime = seconds => {
@@ -105,14 +119,14 @@
     get('commuteChapters').append(label);
     checks.push(input);
   }
-  get('commuteScope').hidden = expansions || !checks.length;
-  get('commuteOrderField').hidden = expansions || !checks.length;
-  const selection = () => expansions ? expansionSelection : checks.filter(input => input.checked).map(input => input.value);
+  get('commuteScope').hidden = fixedScope || !checks.length;
+  get('commuteOrderField').hidden = fixedScope || !checks.length;
+  const selection = () => fixedScope ? fixedSelection : checks.filter(input => input.checked).map(input => input.value);
   const makePlan = (ids, mode, sequence) => COMMUTE_PLAN.build(manifest, ids, mode, sequence);
   let activeOrder = normalizedOrder(saved?.order);
   let activeRepeat = normalizedRepeat(saved?.repeat);
-  const defaultSelection = expansions ? expansionSelection : chapterIds;
-  let plan = makePlan(!expansions && Array.isArray(saved?.selected) ? saved.selected : defaultSelection, activeOrder, saved?.sequence);
+  const defaultSelection = fixedScope ? fixedSelection : chapterIds;
+  let plan = makePlan(!fixedScope && Array.isArray(saved?.selected) ? saved.selected : defaultSelection, activeOrder, saved?.sequence);
   const scopeRemoved = Boolean(saved && !plan.sources.length);
   if (scopeRemoved) plan = makePlan(defaultSelection, activeOrder);
   const restored = COMMUTE_PLAN.restore(manifest, plan, scopeRemoved ? null : saved);
@@ -167,7 +181,7 @@
     const position = time();
     termIndex = COMMUTE_PLAN.cueIndex(asset, position);
     const cue = asset.cues[termIndex];
-    const title = names.get(cue.termId) ?? cue.termId;
+    const title = cue.name ?? names.get(cue.termId) ?? cue.termId;
     const chapter = chapterTitles.get(cue.chapterId) ?? '';
     const before = COMMUTE_PLAN.totals(plan.sources.slice(0, sourceIndex));
     const after = COMMUTE_PLAN.totals(plan.sources.slice(sourceIndex + 1));
@@ -238,7 +252,7 @@
       applySeek();
     }
     audio.loop = plan.sources.length === 1 && activeRepeat === 'repeat';
-    const range = plan.selected.length ? plan.selected.length + '章' : '全語';
+    const range = cardProgram ? scopeTitle : plan.selected.length ? plan.selected.length + '章' : '全語';
     get('commuteActive').textContent = '再生範囲：' + range +
       (activeOrder === 'random' ? '（ランダム順）' : '') +
       (activeRepeat === 'repeat' ? ' · 繰り返し' : ' · 1周');
@@ -323,8 +337,7 @@
   showSession();
   if (hasSession) load(sourceIndex, restored.position);
   else {
-    get('commuteTerm').textContent = allExpansions ? '全章連続' :
-      expansions ? chapterTitles.get(expansionChapter) : '学習範囲を選んで再生';
+    get('commuteTerm').textContent = fixedScope ? scopeTitle : '学習範囲を選んで再生';
     get('commutePosition').textContent = '';
   }
   if (scopeRemoved) status.textContent = '前回の学習範囲が見つからないため、収録範囲の先頭から再開できます。';

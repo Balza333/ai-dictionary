@@ -17,6 +17,7 @@
   <script src="commute-media/it-passport-project-expansions.js" defer></script>
   <script src="commute-media/it-passport-additional-expansions.js" defer></script>
   <script src="commute-media/it-passport-all-expansions.js" defer></script>
+  <script src="commute-media/it-passport-card-audio.js" defer></script>
   <script src="commute-plan.js" defer></script>
   <script src="commute.js" defer></script>
 </head>
@@ -29,9 +30,10 @@
     <nav id="commuteFormats" class="audio-transport commute-formats" aria-label="音声版" hidden>
       <a id="commuteQuick" class="back-link" href="commute.html?material=it-passport">速習版</a>
       <a id="commuteExpansions" class="back-link" href="commute.html?material=it-passport&amp;format=expansions">略語も聞く</a>
+      <a id="commuteCardAudio" class="back-link" href="commute.html?material=it-passport&amp;format=cards">略語150語</a>
     </nav>
     <div id="commuteExpansionChapters" class="audio-fields" hidden>
-      <label for="commuteExpansionChapter">略語版の章
+      <label for="commuteExpansionChapter"><span id="commuteExpansionLabel">略語版の章</span>
         <select id="commuteExpansionChapter"></select>
       </label>
     </div>

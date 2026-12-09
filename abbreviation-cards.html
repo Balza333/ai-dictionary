@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="abbreviation-cards.css">
   <script src="materials/ai-dictionary.js" defer></script>
   <script src="materials/catalog.js" defer></script>
+  <script src="materials/abbreviation-card-terms.js" defer></script>
   <script src="materials/abbreviation-cards.js" defer></script>
   <script src="state.js" defer></script>
   <script src="abbreviation-cards.js" defer></script>
@@ -16,13 +17,24 @@
   <main class="flashcards">
     <a class="back-link" href="index.html?material=it-passport">← 学習ホーム</a>
     <h1>略語カード</h1>
-    <label for="cardMode">学習モード</label>
-    <select id="cardMode">
-      <option value="ordered">順番に学習</option>
-      <option value="shuffle">シャッフル</option>
-      <option value="check">10枚だけ高速チェック</option>
-      <option value="weak">苦手カードのみ復習</option>
-    </select>
+    <div class="flashcard-filters">
+      <label>分野
+        <select id="cardField">
+          <option value="all">全分野</option>
+          <option value="strategy">ストラテジ</option>
+          <option value="management">マネジメント</option>
+          <option value="technology">テクノロジ</option>
+        </select>
+      </label>
+      <label>学習モード
+        <select id="cardMode">
+          <option value="ordered">順番に学習</option>
+          <option value="shuffle">シャッフル</option>
+          <option value="check">10枚だけ高速チェック</option>
+          <option value="weak">苦手カードのみ復習</option>
+        </select>
+      </label>
+    </div>
     <p id="cardSummary"></p>
     <p id="cardPosition" role="status"></p>
     <button id="flashcard" class="flashcard" type="button" aria-expanded="false">
@@ -34,6 +46,11 @@
       </span>
       <span id="cardHint"></span>
     </button>
+    <div id="cardAudioControls" hidden>
+      <button type="button" id="cardPlayAudio">音声を聞く</button>
+      <span id="cardAudioFeedback" role="status"></span>
+    </div>
+    <audio id="flashcardAudio" preload="none"></audio>
     <p id="cardMessage" role="status" hidden></p>
     <div class="flashcard-actions">
       <button type="button" id="cardPrev">前へ</button>
@@ -46,6 +63,7 @@
     <button type="button" id="cardRestart" hidden>もう一度学習する</button>
     <p id="cardSaveError" role="status" hidden>評価をこのページでは使えますが、端末に保存できませんでした。</p>
     <a class="back-link" href="pronunciation-preview.html">コハク先生の発音試聴 →</a>
+    <a class="back-link" href="commute.html?material=it-passport&amp;format=cards">通勤モードで略語150語を聞く →</a>
   </main>
 </body>
 </html>
